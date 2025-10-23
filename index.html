@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>JimbonShop — Mirip Shopee (Kategori + Animasi)</title>
+
+<style>
+  :root{
+    --orange:#ff5722;
+    --dark:#222;
+    --muted:#999;
+    --card-bg:#fff;
+    --shadow: 0 6px 18px rgba(0,0,0,0.08);
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:#f3f5f6;
+    color:var(--dark);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* Loading overlay */
+  #loading {
+    position:fixed;
+    inset:0;
+    background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.95));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+    transition:opacity .4s ease, visibility .4s;
+    visibility:visible;
+    opacity:1;
+  }
+  #loading.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+
+  .loader {
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .dot {
+    width:14px; height:14px; border-radius:50%;
+    background:var(--orange);
+    transform:scale(.6);
+    animation: pop 0.9s infinite ease-in-out;
+  }
+  .dot:nth-child(2){ animation-delay:.12s }
+  .dot:nth-child(3){ animation-delay:.24s }
+  @keyframes pop{
+    0%{ transform:scale(.6); opacity:.4 }
+    50%{ transform:scale(1); opacity:1 }
+    100%{ transform:scale(.6); opacity:.4 }
+  }
+
+  /* Header */
+  header{
+    background:var(--orange);
+    color:white;
+    padding:12px 16px;
+    position:sticky;
+    top:0;
+    z-index:50;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .nav {
+    max-width:1100px;
+    margin:0 auto;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .brand { font-weight:800; font-size:20px; letter-spacing:.4px; }
+  .right {
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+
+  /* Search */
+  .search-wrap{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,0.12);
+    padding:6px;
+    border-radius:8px;
+  }
+  .search-wrap input{
+    border:0; outline:0; background:transparent; color:#fff; width:220px;
+    padding:6px 4px;
+  }
+  .search-btn{
+    background:rgba(0,0,0,0.08);
+    border:0; padding:7px 10px; color:#fff; border-radius:6px; cursor:pointer;
+  }
+
+  /* Category row */
+  .category-row{
+    max-width:1100px;
+    margin:12px auto;
+    padding:0 16px;
+    display:flex;
+    gap:10px;
+    overflow:auto;
+  }
+  .cat-btn{
+    background:white; border-radius:999px; padding:8px 12px; font-weight:600; font-size:13px;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.04); border:1px solid #f0f0f0; cursor:pointer;
+    white-space:nowrap;
+  }
+  .cat-btn.active{
+    background:var(--orange);
+    color:white;
+    box-shadow:none;
+    transform:translateY(-2px);
+  }
+
+  /* Main grid */
+  main{
+    max-width:1100px;
+    margin:14px auto;
+    padding:0 16px 56px 16px;
+  }
+  .products{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap:14px;
+  }
+  .card{
+    background:var(--card-bg);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:10px;
+    position:relative;
+    overflow:hidden;
+    transform:translateY(8px);
+    opacity:0;
+    animation: fadeInUp .45s ease forwards;
+    transition: transform .18s ease, box-shadow .18s ease;
+    border:1px solid #efefef;
+  }
+  .card:hover{ transform:translateY(-6px) scale(1.01); box-shadow:0 12px 28px rgba(0,0,0,0.12) }
+
+  @keyframes fadeInUp {
+    to { transform: translateY(0); opacity:1 }
+  }
+
+  .img-wrap{
+    width:100%;
+    height:140px;
+    border-radius:8px;
+    overflow:hidden;
+    background:#fff;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .img-wrap img{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .discount{
+    position:absolute; left:10px; top:10px; background:#ff3b30; color:white; padding:5px 8px; border-radius:6px; font-weight:700; font-size:12px;
+  }
+  .sold{
+    position:absolute; right:10px; top:10px; background:rgba(0,0,0,0.06); color:var(--muted); padding:5px 8px; border-radius:6px; font-size:12px;
+  }
+  .title{ margin:8px 0 6px 0; font-size:14px; font-weight:700; line-height:1.2; min-height:38px; }
+  .price-row{ display:flex; gap:8px; align-items:center; margin-top:6px; }
+  .old{ text-decoration:line-through; color:var(--muted); font-size:13px; }
+  .price{ color:var(--orange); font-weight:800; font-size:15px; }
+
+  .btn-add{
+    margin-top:10px;
+    width:100%;
+    padding:9px;
+    border-radius:8px;
+    border:0;
+    cursor:pointer;
+    font-weight:700;
+    background:var(--orange);
+    color:#fff;
+  }
+
+  /* Empty / no results */
+  .empty{
+    text-align:center;
+    padding:50px 12px;
+    color:var(--muted);
+  }
+
+  /* Responsive tweaks */
+  @media (max-width:600px){
+    .search-wrap input{ width:120px }
+    .img-wrap{ height:120px }
+    header{ padding:10px 12px }
+    .brand{ font-size:18px }
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="loading">
+  <div class="loader">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</div>
+
+<header>
+  <div class="nav">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="brand">JimbonShop</div>
+      <!-- category quick links (small screen) -->
+    </div>
+
+    <div class="right">
+      <div class="search-wrap" role="search" aria-label="Pencarian produk">
+        <input id="search" placeholder="Cari produk, mis. sepatu nike" aria-label="Search" />
+        <button id="clear-search" title="Hapus pencarian" class="search-btn" style="display:none">✕</button>
+        <button id="btn-search" class="search-btn" title="Cari">🔍</button>
+      </div>
+      <div style="color:#fff; font-weight:700;">Cart (<span id="cart-count">0</span>)</div>
+    </div>
+  </div>
+</header>
+
+<!-- Category horizontal row (pilihan A) -->
+<div class="category-row" id="category-row" aria-label="Kategori produk">
+  <!-- buttons injected by JS -->
+</div>
+
+<main>
+  <section class="products" id="product-list" aria-live="polite">
+    <!-- product cards injected by JS -->
+  </section>
+
+  <div id="empty" class="empty" style="display:none">Tidak ada produk yang sesuai.</div>
+</main>
+
+<script>
+/* ---------- DATA PRODUK (lebih spesifik) ---------- */
+const products = [
+  { id:1, name:"Sepatu Sneakers Wanita - Sporty", category:"Fashion", price:120000, old:185000, sold:120, img:"https://i.imgur.com/kzQzTst.jpeg" },
+  { id:2, name:"Kemeja Flanel Pria Lengan Panjang", category:"Fashion", price:95000, old:150000, sold:88, img:"https://i.imgur.com/SdRcEUx.jpeg" },
+  { id:3, name:"Wardah Lip Cream Matte", category:"Kecantikan", price:55000, old:75000, sold:340, img:"https://i.imgur.com/glo5Y8z.jpeg" },
+  { id:4, name:"Earphone Bluetooth V5 TWS", category:"Elektronik", price:35000, old:70000, sold:220, img:"https://i.imgur.com/4D2OLwA.jpeg" },
+  { id:5, name:"Tas Selempang Stylish Wanita", category:"Aksesoris", price:50000, old:90000, sold:190, img:"https://i.imgur.com/24j1H4k.jpeg" },
+  { id:6, name:"Powerbank 10000mAh Slim", category:"Elektronik", price:72000, old:130000, sold:410, img:"https://i.imgur.com/Oos9j8b.jpeg" },
+  { id:7, name:"Skincare Aloe Vera Gel 99%", category:"Kecantikan", price:18000, old:25000, sold:560, img:"https://i.imgur.com/7e0FrXj.jpeg" },
+  { id:8, name:"Casing HP Anti Crack - Soft TPU", category:"Aksesoris", price:11000, old:20000, sold:900, img:"https://i.imgur.com/E3S8gaW.jpeg" },
+  // tambahan kecil supaya filter terlihat jelas
+  { id:9, name:"Kaos Oblong Cotton Combed", category:"Fashion", price:45000, old:70000, sold:310, img:"https://i.imgur.com/ax2N8wC.jpeg" },
+  { id:10, name:"Serum Vitamin C 30ml", category:"Kecantikan", price:88000, old:130000, sold:102, img:"https://i.imgur.com/0XGZk0h.jpeg" },
+];
+
+/* ---------- STATE ---------- */
+let activeCategory = 'Semua';
+let cart = [];
+let filterQuery = '';
+
+/* ---------- CATEGORY SETUP (Pilihan A: horizontal bar) ---------- */
+const categories = ["Semua", "Fashion", "Elektronik", "Kecantikan", "Aksesoris"];
+const catRow = document.getElementById('category-row');
+
+function renderCategories(){
+  catRow.innerHTML = categories.map(cat => `
+    <button class="cat-btn ${cat==='Semua'?'active':''}" data-cat="${cat}">${cat}</button>
+  `).join('');
+  // attach listeners
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.dataset.cat;
+      applyFilter();
+      // small visual feedback
+      btn.animate([{transform:'scale(0.98)'},{transform:'scale(1)'}], {duration:160});
+    });
+  });
+}
+
+/* ---------- RENDER PRODUCTS ---------- */
+const productList = document.getElementById('product-list');
+const emptyBox = document.getElementById('empty');
+
+function calcDiscount(p){
+  if(!p.old || p.old<=p.price) return 0;
+  return Math.round((1 - p.price / p.old) * 100);
+}
+
+function renderProducts(list){
+  if(!list.length){
+    productList.innerHTML='';
+    emptyBox.style.display='block';
+    return;
+  }
+  emptyBox.style.display='none';
+  productList.innerHTML = list.map((p, idx) => {
+    const discount = calcDiscount(p);
+    // add small animation delay so items appear cascading
+    const delay = (idx % 8) * 45; // ms
+    return `
+      <article class="card" style="animation-delay:${delay}ms" role="article" aria-label="${p.name}">
+        ${discount>0?`<div class="discount">${discount}% OFF</div>`:''}
+        <div class="sold">${p.sold} terjual</div>
+        <div class="img-wrap"><img loading="lazy" src="${p.img}" alt="${p.name}"></div>
+        <div class="title">${p.name}</div>
+        <div class="price-row">
+          <div class="old">${p.old?('Rp '+p.old.toLocaleString()):''}</div>
+          <div class="price">Rp ${p.price.toLocaleString()}</div>
+        </div>
+        <button class="btn-add" data-id="${p.id}">+ Keranjang</button>
+      </article>
+    `;
+  }).join('');
+  // attach add-to-cart listeners
+  document.querySelectorAll('.btn-add').forEach(b=>{
+    b.addEventListener('click', (e)=>{
+      const id = Number(b.dataset.id);
+      addToCart(id);
+      // micro-feedback
+      b.animate([{transform:'scale(0.98)'},{transform:'scale(1)'}], {duration:120});
+    });
+  });
+}
+
+/* ---------- FILTER LOGIC (kategori + search) ---------- */
+function applyFilter(){
+  const q = filterQuery.trim().toLowerCase();
+  let filtered = products.filter(p=>{
+    const matchCat = (activeCategory === 'Semua') || (p.category === activeCategory);
+    const matchQ = !q || (p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+    return matchCat && matchQ;
+  });
+  renderProducts(filtered);
+}
+
+/* ---------- SEARCH UI ---------- */
+const inputSearch = document.getElementById('search');
+const btnSearch = document.getElementById('btn-search');
+const btnClear = document.getElementById('clear-search');
+
+inputSearch.addEventListener('input', ()=>{
+  filterQuery = inputSearch.value;
+  btnClear.style.display = filterQuery ? 'inline-block' : 'none';
+  // live search apply
+  applyFilter();
+});
+
+btnSearch.addEventListener('click', ()=>{
+  filterQuery = inputSearch.value;
+  applyFilter();
+});
+
+btnClear.addEventListener('click', ()=>{
+  inputSearch.value = '';
+  filterQuery = '';
+  btnClear.style.display='none';
+  applyFilter();
+});
+
+/* ---------- CART ---------- */
+const cartCount = document.getElementById('cart-count');
+function addToCart(id){
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  cart.push(p);
+  cartCount.innerText = cart.length;
+  // small toast-like alert (non-blocking)
+  showToast(`${p.name} ditambahkan ke keranjang`);
+}
+
+/* ---------- SIMPLE TOAST MESSAGE ---------- */
+let toastTimer = null;
+function showToast(msg){
+  let el = document.getElementById('jim-toast');
+  if(!el){
+    el = document.createElement('div');
+    el.id='jim-toast';
+    Object.assign(el.style,{
+      position:'fixed', left:'50%', transform:'translateX(-50%)',
+      bottom:'22px', background:'rgba(34,34,34,0.92)', color:'#fff', padding:'10px 14px',
+      borderRadius:'10px', zIndex:9999, fontWeight:700, boxShadow:'0 6px 16px rgba(0,0,0,0.18)'
+    });
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity='1';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ el.style.opacity='0'; }, 2200);
+}
+
+/* ---------- INIT ---------- */
+function init(){
+  renderCategories();
+  applyFilter();
+}
+
+/* ---------- LOADING SIMULATION ---------- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  // simulate loading like Shopee: keep until images decode or min 600ms
+  const loadingEl = document.getElementById('loading');
+  const imgs = Array.from(document.querySelectorAll('img'));
+  // start init (render categories/products)
+  init();
+  // ensure minimum visible time
+  const minWait = new Promise(res=>setTimeout(res, 550));
+  // wait for images to be loaded (but don't block too long)
+  const imgPromises = (Array.from(document.images) || []).map(img=>{
+    if(img.complete) return Promise.resolve();
+    return new Promise(r => { img.onload = img.onerror = r; });
+  });
+  Promise.all([minWait, Promise.all(imgPromises)]).then(()=>{
+    loadingEl.classList.add('hidden');
+    setTimeout(()=>loadingEl.remove(), 700);
+  });
+});
+
+/* Optional: allow pressing Enter to search */
+inputSearch.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter'){ e.preventDefault(); filterQuery = inputSearch.value; applyFilter(); }
+});
+</script>
+</body>
+</html>
